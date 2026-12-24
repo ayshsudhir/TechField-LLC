@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+
+.venv/
+backend/.adk/
+__pycache__/
+*.py[cod]
