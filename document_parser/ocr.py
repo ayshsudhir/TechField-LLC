@@ -12,24 +12,24 @@ location = os.environ["DOCUMENT_AI_LOCATION"]
 processor_id = os.environ["DOCUMENT_AI_PROCESSOR_ID"]
 
 # Connect to Document AI and name the processor to use
-client = documentai.DocumentProcessorServiceClient(
-    client_options=ClientOptions(api_endpoint=f"{location}-documentai.googleapis.com")
-)
-name = client.processor_path(project_id, location, processor_id)
+def read_text(image, mime_type):
+    """Sends a photo to Document AI and returns the text it read."""
+    client = documentai.DocumentProcessorServiceClient(
+        client_options=ClientOptions(api_endpoint=f"{location}-documentai.googleapis.com")
+    )
+    name = client.processor_path(project_id, location, processor_id)
+    request = documentai.ProcessRequest(
+        name=name,
+        raw_document=documentai.RawDocument(content=image, mime_type=mime_type),
+    )
+    result = client.process_document(request=request)
+    return result.document.text
 
-# Read the photo as bytes
-with open("receipt.png", "rb") as f:
-    image = f.read()
 
-# Send it, and get the text back
-request = documentai.ProcessRequest(
-    name=name,
-    raw_document=documentai.RawDocument(content=image, mime_type="image/png"),
-)
-result = client.process_document(request=request)
-text = result.document.text
-print(text)
-
-# Save the text, so the next steps don't need Google
-with open("receipt.txt", "w") as f:
-    f.write(text)
+if __name__ == "__main__":
+    with open("receipt.png", "rb") as f:
+        image = f.read()
+    text = read_text(image, "image/png")
+    print(text)
+    with open("receipt.txt", "w") as f:
+        f.write(text)
